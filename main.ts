@@ -116,7 +116,7 @@ await runBars({
       const close = Number(bar.c);
       const prev = t.closes;
       const prevHigh = prev.length >= entryBars ? maxOf(prev.slice(prev.length - entryBars)) : -Infinity;
-      const prevLow = prev.length >= exitBars ? minOf(prev.slice(prev.length - exitBars)) : Infinity;
+      const prevLow = prev.length >= exitBars ? minOf(prev.slice(prev.length - exitBars)) : -Infinity;
       prev.push(close);
       fresh.set(bar.symbol, { t, close, prevHigh, prevLow });
     }
