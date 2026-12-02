@@ -18,8 +18,8 @@ rides Donchian channels instead:
 
 - **Entry:** a symbol's close breaks above the highest close of its
   previous 240 bars. **Exit:** the close breaks below the lowest close of
-  its previous 60 bars, or falls 200 bps under the highest close since
-  entry (trailing stop). The 240/60 pair sits in a plateau: the whole
+  its previous 75 bars, or falls 200 bps under the highest close since
+  entry (trailing stop). The 240/75 pair sits in a plateau: the whole
   210–300 / 45–90 neighbourhood swept positive on the frozen dev window.
 - **Sizing:** a 25%-of-equity target per symbol, so all four can be held
   at once under the 50%-per-position cap.

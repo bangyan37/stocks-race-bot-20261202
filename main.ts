@@ -15,13 +15,13 @@
 // trades, maximum drawdown at most 25% on the unseen race window):
 //   - Per symbol, a Donchian channel over closes: enter when the close
 //     breaks above the highest of the previous 240 closes, exit when it
-//     breaks below the lowest of the previous 60 closes, with a 200 bps
+//     breaks below the lowest of the previous 75 closes, with a 200 bps
 //     trailing stop from the highest close since entry as crash cover.
 //     The channel pair was picked by sweeping causal candidates with a
 //     local fill simulator over the dev window and its two halves: the
 //     whole 210-300 / 45-90 neighbourhood is profitable on the full dev
-//     window (+$3 to +$8 at a quarter-equity stake), so 240/60 sits in a
-//     plateau, not on a spike; it made about +$5.2 in simulation with a
+//     window (+$3 to +$8 at a quarter-equity stake), so 240/75 sits in a
+//     plateau, not on a spike; it made about +$6.4 in simulation with a
 //     maximum drawdown under 1%, stayed defensive on the falling second
 //     half (-$1.1, mostly in cash) and rides the rising first half.
 //   - Target stake is 25% of equity per symbol (the cap is 50%), so all
@@ -52,7 +52,7 @@
 import { runBars, type Bar, type BuyInput, type SellInput } from './vendor/makefun-bars.ts';
 
 const ENTRY_BARS = 240;
-const EXIT_BARS = 60;
+const EXIT_BARS = 75;
 const SIZE_BPS = 2_500n;
 const FIRST_SHARE_BPS = 6_000n;
 const TRAIL_BPS = 200;
