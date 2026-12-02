@@ -110,15 +110,17 @@ await runBars({
 
     // Advance every symbol that has a bar in this batch, remembering the
     // channel windows as they stood before this bar's close.
-    const fresh = new Map<string, { t: Track; close: number; prevHigh: number; prevLow: number }>();
+    const fresh = new Map<string, { t: Track; close: number; prevHigh: number; prevLow: number; entryReady: boolean; exitReady: boolean }>();
     for (const bar of batch.bars as Bar[]) {
       const t = track(bar.symbol);
       const close = Number(bar.c);
       const prev = t.closes;
-      const prevHigh = prev.length >= entryBars ? maxOf(prev.slice(prev.length - entryBars)) : -Infinity;
-      const prevLow = prev.length >= exitBars ? minOf(prev.slice(prev.length - exitBars)) : -Infinity;
+      const entryReady = prev.length >= entryBars;
+      const exitReady = prev.length >= exitBars;
+      const prevHigh = entryReady ? maxOf(prev.slice(prev.length - entryBars)) : -Infinity;
+      const prevLow = exitReady ? minOf(prev.slice(prev.length - exitBars)) : -Infinity;
       prev.push(close);
-      fresh.set(bar.symbol, { t, close, prevHigh, prevLow });
+      fresh.set(bar.symbol, { t, close, prevHigh, prevLow, entryReady, exitReady });
     }
     if (state.warmingUp) return [];
 
@@ -141,7 +143,7 @@ await runBars({
         }
         if (t.stage !== 0) { t.stage = 0; t.peak = 0; }
         // Entry: the close breaks the top of its channel.
-        if (close > f.prevHigh) {
+        if (f.entryReady && close > f.prevHigh) {
           const targetBps = partMode ? PART_SIZE_BPS : SIZE_BPS;
           const target = (state.equity * targetBps) / 10_000n;
           let amt = partMode ? target : (target * FIRST_SHARE_BPS) / 10_000n;
@@ -175,7 +177,7 @@ await runBars({
         sells.push({ side: 'sell', symbol, qty: held.qty, max_slippage_bps: SLIPPAGE_CAP_BPS });
         continue;
       }
-      const channelExit = close < f.prevLow;
+      const channelExit = f.exitReady && close < f.prevLow;
       const trailHit = t.peak > 0 && close * 10_000 <= t.peak * (10_000 - TRAIL_BPS);
       if (channelExit || trailHit) {
         sells.push({ side: 'sell', symbol, qty: held.qty / 2n, max_slippage_bps: SLIPPAGE_CAP_BPS });
